@@ -8,8 +8,18 @@ on:
         required: true
         default: 'Altinbas Uzak Destek'
 
+env:
+  RUST_VERSION: "1.75"
+  LLVM_VERSION: "15.0.6"
+  FLUTTER_VERSION: "3.24.5"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+
 jobs:
+  bridge:
+    uses: ./.github/workflows/bridge.yml
+
   build-windows:
+    needs: [bridge]
     runs-on: windows-2022
     env:
       RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
@@ -17,26 +27,67 @@ jobs:
       APP_NAME: ${{ github.event.inputs.app_name || 'Altinbas Uzak Destek' }}
       VCPKG_ROOT: C:\vcpkg
     steps:
-      - name: Checkout RustDesk
+      - name: Checkout source code
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Setup Rust
+      - name: Restore bridge files
+        uses: actions/download-artifact@v4
+        with:
+          name: bridge-artifact
+          path: ./
+
+      - name: Install LLVM and Clang
+        uses: KyleMayes/install-llvm-action@v2
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      - name: Install Flutter 3.24.5
+        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          architecture: x64
+
+      - name: Replace engine with RustDesk custom flutter engine
+        shell: pwsh
+        run: |
+          flutter precache --windows
+          Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
+          Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release -Force
+          mv -Force windows-x64-release/* C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64/bin/cache/artifacts/engine/windows-x64-release/
+
+      - name: Patch flutter
+        shell: bash
+        run: |
+          cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff $(dirname $(dirname $(which flutter)))
+          cd $(dirname $(dirname $(which flutter)))
+          git apply flutter_3.24.4_dropdown_menu_enableFilter.diff || true
+
+      - name: Get Flutter packages
+        working-directory: flutter
+        run: flutter pub get --enforce-lockfile
+
+      - name: Install Rust 1.75
         uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: x86_64-pc-windows-msvc
+          components: "rustfmt"
 
-      - name: Setup Flutter
-        shell: pwsh
-        run: |
-          git clone https://github.com/flutter/flutter.git -b stable --depth 1 C:\flutter
-          "C:\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: C:\vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
 
-      - name: Install vcpkg Dependencies
-        shell: pwsh
+      - name: Install vcpkg dependencies
+        shell: bash
+        env:
+          VCPKG_DEFAULT_HOST_TRIPLET: x64-windows-static
         run: |
-          Push-Location $env:VCPKG_ROOT
-          .\vcpkg.exe install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
-          Pop-Location
+          $VCPKG_ROOT/vcpkg install --triplet x64-windows-static --x-install-root="$VCPKG_ROOT/installed"
 
       - name: Apply Altinbas Branding
         shell: pwsh
@@ -47,11 +98,16 @@ jobs:
               -replace 'VALUE "FileDescription", "RustDesk"', "VALUE `"FileDescription`", `"$env:APP_NAME`"" `
               | Set-Content "flutter/windows/runner/Runner.rc"
           }
+          if (Test-Path "flutter/windows/runner/main.cpp") {
+            (Get-Content "flutter/windows/runner/main.cpp") `
+              -replace 'L"RustDesk"', "L`"$env:APP_NAME`"" `
+              | Set-Content "flutter/windows/runner/main.cpp"
+          }
 
-      - name: Build Windows Release
+      - name: Build Altinbas Uzak Destek (Portable x64)
         shell: pwsh
         run: |
-          python build.py --flutter --portable
+          python3 .\build.py --portable --flutter --hwcodec
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
@@ -59,4 +115,5 @@ jobs:
           name: Altinbas-Uzak-Destek-x64
           path: |
             *.exe
+            libs/portable/target/release/*.exe
             flutter/build/windows/x64/runner/Release/*.exe
