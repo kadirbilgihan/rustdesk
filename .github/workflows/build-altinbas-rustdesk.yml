@@ -1,0 +1,53 @@
+name: Build Altinbas Uzak Destek (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'Uygulama Adı'
+        required: true
+        default: 'Altinbas Uzak Destek'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
+      RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
+      APP_NAME: ${{ github.event.inputs.app_name || 'Altinbas Uzak Destek' }}
+    steps:
+      - name: Checkout RustDesk
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Apply Altinbas Branding
+        shell: pwsh
+        run: |
+          if (Test-Path "flutter/windows/runner/Runner.rc") {
+            (Get-Content "flutter/windows/runner/Runner.rc") `
+              -replace 'VALUE "ProductName", "RustDesk"', "VALUE `"ProductName`", `"$env:APP_NAME`"" `
+              -replace 'VALUE "FileDescription", "RustDesk"', "VALUE `"FileDescription`", `"$env:APP_NAME`"" `
+              | Set-Content "flutter/windows/runner/Runner.rc"
+          }
+
+      - name: Build Windows Release
+        shell: pwsh
+        run: |
+          python build.py --flutter --portable
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Altinbas-Uzak-Destek-x64
+          path: |
+            *.exe
+            flutter/build/windows/x64/runner/Release/*.exe
