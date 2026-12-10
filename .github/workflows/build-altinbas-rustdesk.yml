@@ -15,6 +15,7 @@ jobs:
       RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
       RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
       APP_NAME: ${{ github.event.inputs.app_name || 'Altinbas Uzak Destek' }}
+      VCPKG_ROOT: C:\vcpkg
     steps:
       - name: Checkout RustDesk
         uses: actions/checkout@v4
@@ -28,6 +29,11 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+
+      - name: Install vcpkg Dependencies
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_ROOT\vcpkg.exe" install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
 
       - name: Apply Altinbas Branding
         shell: pwsh
