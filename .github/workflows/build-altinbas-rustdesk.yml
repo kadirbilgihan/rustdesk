@@ -52,11 +52,11 @@ jobs:
 
       - name: Replace engine with RustDesk custom flutter engine
         run: |
-          flutter precache --windows
-          $flutterRoot = Split-Path -Parent (Split-Path -Parent (Get-Command flutter.bat).Source)
+          "$env:FLUTTER_ROOT\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$env:FLUTTER_ROOT\bin\flutter.bat" precache --windows
           Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
           Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release -Force
-          Copy-Item -Force -Recurse windows-x64-release\* "$flutterRoot\bin\cache\artifacts\engine\windows-x64-release\"
+          Copy-Item -Force -Recurse windows-x64-release\* "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-x64-release\"
 
       - name: Patch flutter
         shell: bash
