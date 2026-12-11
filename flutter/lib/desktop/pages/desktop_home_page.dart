@@ -390,11 +390,64 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     return Padding(
       padding:
-          const EdgeInsets.only(left: 20.0, right: 16, top: 16.0, bottom: 5),
+          const EdgeInsets.only(left: 16.0, right: 16, top: 14.0, bottom: 5),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            padding: const EdgeInsets.all(10.0),
+            margin: const EdgeInsets.only(bottom: 12.0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10.0),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xff0B1F4B), Color(0xff991B1B)],
+              ),
+            ),
+            child: Row(
+              children: [
+                Image.asset('assets/au_logo.png', width: 40, height: 40),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ALTINBAŞ ÜNİVERSİTESİ',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Bilgi Teknolojileri ve Güvenliği Daire Başkanlığı',
+                        style: TextStyle(
+                          color: Color(0xffE2E8F0),
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'destek@altinbas.edu.tr',
+                        style: TextStyle(
+                          color: Color(0xffFDE68A),
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           Column(
             children: [
               if (!isOutgoingOnly)
