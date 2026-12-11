@@ -462,8 +462,8 @@ class _CmHeaderState extends State<_CmHeader>
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            Color(0xff00bfe1),
-            Color(0xff0071ff),
+            Color(0xff0B1F4B),
+            Color(0xffB91C1C),
           ],
         ),
       ),
@@ -472,12 +472,38 @@ class _CmHeaderState extends State<_CmHeader>
         top: 10.0,
         bottom: 10.0,
         left: 10.0,
-        right: 5.0,
+        right: 8.0,
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildClientAvatar().marginOnly(right: 10.0),
+          Row(
+            children: [
+              Image.asset('assets/au_logo.png', width: 22, height: 22),
+              SizedBox(width: 7),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bilgi Teknolojileri ve Güvenliği Daire Başkanlığı',
+                      style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'destek@altinbas.edu.tr',
+                      style: TextStyle(color: Color(0xffFDE68A), fontSize: 9.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Divider(color: Colors.white24, height: 14, thickness: 1),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildClientAvatar().marginOnly(right: 10.0),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -574,6 +600,8 @@ class _CmHeaderState extends State<_CmHeader>
               splashRadius: kDesktopIconButtonSplashRadius,
             ),
           )
+        ],
+      ),
         ],
       ),
     );
