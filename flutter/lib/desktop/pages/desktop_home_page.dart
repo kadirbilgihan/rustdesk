@@ -396,53 +396,70 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10.0),
-            margin: const EdgeInsets.only(bottom: 12.0),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12.0),
+            margin: const EdgeInsets.only(bottom: 14.0),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10.0),
+              borderRadius: BorderRadius.circular(12.0),
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xff0B1F4B), Color(0xff991B1B)],
+                colors: [Color(0xff0B1F4B), Color(0xff162955)],
               ),
+              border: Border.all(color: const Color(0xffC8102E), width: 1.2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x33000000),
+                  blurRadius: 8,
+                  offset: Offset(0, 3),
+                ),
+              ],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Image.asset('assets/au_logo.png', width: 40, height: 40),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'ALTINBAŞ ÜNİVERSİTESİ',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
-                        ),
+                Image.asset('assets/au_logo.png', width: 46, height: 46),
+                const SizedBox(height: 7),
+                const Text(
+                  'ALTINBAŞ ÜNİVERSİTESİ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                const Text(
+                  'Bilgi Teknolojileri ve Güvenliği\nDaire Başkanlığı',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xffCBD5E1),
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0x26C8102E),
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: const Color(0x66F87171), width: 0.8),
+                  ),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'destek@altinbas.edu.tr',
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: Color(0xffFDE68A),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Bilgi Teknolojileri ve Güvenliği Daire Başkanlığı',
-                        style: TextStyle(
-                          color: Color(0xffE2E8F0),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          height: 1.2,
-                        ),
-                      ),
-                      SizedBox(height: 3),
-                      Text(
-                        'destek@altinbas.edu.tr',
-                        style: TextStyle(
-                          color: Color(0xffFDE68A),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
